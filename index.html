@@ -1,85 +1,633 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#f8f8f5" />
-  <meta name="description" content="واجهة عربية متجاوبة قابلة للتخصيص حسب هوية موقعك." />
-  <title>مساحتك | موقعك يبدأ من هنا</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>ALMOGHANI LIVE — غرفة البث الشخصي</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- خطوط Google: Cairo و Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- أيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- HLS.js لتشغيل البث المباشر -->
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    
+    <style>
+        /* ====== هوية ALMOGHANI LIVE ====== */
+        :root {
+            --accent: #c5a059;
+            --accent-soft: #e6c875;
+            --bg-deep: #07080b;
+            --bg-panel: rgba(17, 20, 28, 0.75);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --text-main: #f0f2f5;
+            --text-muted: #8a8f9d;
+            --font-ar: 'Cairo', sans-serif;
+            --font-en: 'Outfit', sans-serif;
+            --radius: 1.25rem;
+        }
+
+        * { box-sizing: border-box; }
+        
+        body {
+            font-family: var(--font-ar);
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            margin: 0;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 20% 0%, rgba(197, 160, 89, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 100%, rgba(197, 160, 89, 0.05) 0%, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        /* تأثير الزجاج */
+        .glass-panel {
+            background: var(--bg-panel);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius);
+        }
+
+        .gold-gradient {
+            background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+        }
+        .gold-text { color: var(--accent); }
+        
+        /* مشغل الفيديو */
+        .player-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #000;
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid var(--border-glass);
+        }
+        .player-container video,
+        .player-container iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            object-fit: contain;
+        }
+
+        /* شاشة الانتظار */
+        .placeholder-screen {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 1.5rem;
+            background: linear-gradient(180deg, rgba(7,8,11,0.6) 0%, rgba(7,8,11,0.9) 100%);
+        }
+
+        /* أزرار الزائر */
+        .btn-gold {
+            background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+            color: #000;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(197, 160, 89, 0.3);
+        }
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: var(--text-main);
+            transition: all 0.2s ease;
+        }
+        .btn-glass:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent);
+        }
+
+        /* بطاقات الروابط */
+        .link-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.25rem;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius);
+            transition: all 0.2s ease;
+        }
+        .link-card:hover {
+            border-color: var(--accent);
+            background: rgba(197, 160, 89, 0.05);
+        }
+
+        /* شريط التمرير */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-deep); }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+        /* لوحة الإدارة */
+        .admin-sidebar {
+            background: var(--bg-panel);
+            backdrop-filter: blur(16px);
+            border-left: 1px solid var(--border-glass);
+        }
+        .admin-nav-item {
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-muted);
+        }
+        .admin-nav-item.active {
+            background: rgba(197, 160, 89, 0.15);
+            color: var(--accent);
+            border-right: 3px solid var(--accent);
+        }
+        .admin-nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .input-glass {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-glass);
+            color: white;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            width: 100%;
+        }
+        .input-glass:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+    </style>
 </head>
 <body>
-  <div class="announcement"><span class="announcement-dot"></span><span>مساحة مرنة لمشروعك — هذا المحتوى مؤقت إلى حين استلام صورة الموقع المرجعي</span></div>
-  <header class="site-header">
-    <a class="brand" href="#home" aria-label="العودة إلى الرئيسية">
-      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
-      <span class="brand-name">مساحتك<span class="brand-period">.</span></span>
-    </a>
-    <button class="menu-toggle" type="button" aria-label="فتح القائمة" aria-expanded="false"><span></span><span></span></button>
-    <nav class="main-nav" aria-label="التنقل الرئيسي">
-      <a class="nav-link active" href="#home">الرئيسية</a>
-      <a class="nav-link" href="#about">عن الموقع</a>
-      <a class="nav-link" href="#features">ما نقدّمه</a>
-      <a class="nav-link" href="#contact">تواصل معنا</a>
-    </nav>
-    <a class="header-cta" href="#contact">ابدأ من هنا <span aria-hidden="true">↙</span></a>
-  </header>
 
-  <main>
-    <section class="hero" id="home">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="eyebrow-line"></span> فكرة واضحة. حضور أجمل.</div>
-        <h1>كل بداية جميلة<br />تستحق <span class="accent-word">واجهة</span> تليق بها.</h1>
-        <p class="hero-description">مكانك على الإنترنت يبدأ من هنا. أخبر زوارك من أنت، ماذا تقدّم، ولماذا تستحق أن يتعرّفوا عليك.</p>
-        <div class="hero-actions">
-          <a href="#about" class="button button-primary">اكتشف المزيد <span aria-hidden="true">↙</span></a>
-          <a href="#features" class="button button-quiet"><span class="play-icon" aria-hidden="true">↘</span> تعرّف على الأقسام</a>
+    <!-- ====== شريط التنقل ====== -->
+    <nav class="fixed top-0 w-full z-50 glass-panel rounded-none border-t-0 border-x-0 border-b border-white/5 px-4 py-3">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl gold-gradient flex items-center justify-center text-black font-black text-lg" style="font-family: var(--font-en);">A</div>
+                <div>
+                    <h1 class="text-sm font-bold tracking-wide" style="font-family: var(--font-en);">ALMOGHANI LIVE</h1>
+                    <p class="text-[10px] text-gray-500">غرفة البث الشخصي</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="text-[10px] px-2 py-1 rounded-full border border-green-500/30 text-green-400 bg-green-500/10 flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></span> جاهز
+                </span>
+                <button onclick="switchView('user')" id="nav-user" class="px-4 py-2 rounded-xl text-xs font-bold transition-all gold-gradient text-black shadow-lg">
+                    <i class="fa-solid fa-tv ml-1"></i> المشغل
+                </button>
+                <button onclick="switchView('admin')" id="nav-admin" class="px-4 py-2 rounded-xl text-xs font-bold transition-all btn-glass">
+                    <i class="fa-solid fa-sliders ml-1"></i> لوحة الإدارة
+                </button>
+            </div>
         </div>
-        <div class="hero-proof"><div class="proof-avatars" aria-hidden="true"><span>م</span><span>ن</span><span>ع</span></div><p><strong>مساحة مرنة</strong><br />تتشكّل على هوية مشروعك</p></div>
-      </div>
-      <div class="hero-art" aria-label="رسم تجريدي زخرفي">
-        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
-        <div class="art-sun"></div><div class="art-shape shape-back"></div><div class="art-shape shape-front"></div>
-        <div class="art-caption"><span class="caption-number">01</span><span>حضور يشبهك</span><span class="caption-arrow">↗</span></div>
-        <div class="floating-note note-top"><span class="note-star">✳</span><span>مساحة<br />أفكار جديدة</span></div>
-        <div class="floating-note note-bottom"><span class="note-check">✓</span><span>بسيطة<br />وواضحة</span></div>
-      </div>
-      <div class="hero-side-label">مساحة رقمية<br />مصممة لك</div>
-      <a class="scroll-cue" href="#about"><span></span> مرّر للأسفل</a>
-    </section>
+    </nav>
 
-    <section class="intro section-wrap" id="about">
-      <div class="section-kicker"><span>01</span><i></i> البداية</div>
-      <div class="intro-content"><h2>موقعك هو<br /><span>قصتك الأولى.</span></h2><div class="intro-text"><p>هنا تضع نبذة قصيرة عنك أو عن مشروعك. عرّف الزائر بما يميّزك واجعل الوصول إلى المعلومة سهلًا من أول زيارة.</p><a class="text-link" href="#contact">لنتحدث عن فكرتك <span>←</span></a></div></div>
-      <div class="intro-stamp" aria-hidden="true">صُنعت<br />لتشبهك</div>
-    </section>
+    <!-- ========================================== -->
+    <!-- 1. واجهة الزائر (المشغل)                   -->
+    <!-- ========================================== -->
+    <main id="view-user" class="pt-24 pb-12 px-4 max-w-5xl mx-auto">
+        
+        <!-- عنوان الغرفة -->
+        <div class="text-center mb-6">
+            <p class="text-[10px] tracking-widest text-gray-500 mb-1" style="font-family: var(--font-en);">ALMOGHANI LIVE</p>
+            <h2 class="text-2xl font-bold mb-1">البث الشخصي ومشاركة الشاشة</h2>
+            <p class="text-sm text-gray-400">مساحة بث خاصة، مباشرة وبسهولة.</p>
+        </div>
 
-    <section class="features section-wrap" id="features">
-      <div class="features-heading"><div><div class="section-kicker"><span>02</span><i></i> ما نقدّمه</div><h2>مساحة لكل<br /><span>ما تريد قوله.</span></h2></div><p>أقسام بسيطة تساعد الزائر على فهم فكرتك والوصول إلى ما يحتاجه دون تعقيد.</p></div>
-      <div class="feature-grid">
-        <article class="feature-card feature-card-dark"><div class="card-top"><span class="feature-index">01 / نبذة</span><span class="card-icon">✳</span></div><div class="card-illustration illus-profile"><span class="profile-ring"></span><span class="profile-dot"></span><span class="profile-line"></span></div><h3>من أنت؟</h3><p>شارك قصتك، رؤيتك، وما الذي يجعل تجربتك مختلفة.</p><a href="#contact" aria-label="اقرأ المزيد عن من أنت">↙</a></article>
-        <article class="feature-card feature-card-mint"><div class="card-top"><span class="feature-index">02 / خدمات</span><span class="card-icon">↗</span></div><div class="card-illustration illus-services"><span></span><span></span><span></span><span></span></div><h3>ماذا تقدّم؟</h3><p>اعرض خدماتك أو منتجاتك بطريقة واضحة وجذابة.</p><a href="#contact" aria-label="اقرأ المزيد عن الخدمات">↙</a></article>
-        <article class="feature-card feature-card-sand"><div class="card-top"><span class="feature-index">03 / تواصل</span><span class="card-icon">⌁</span></div><div class="card-illustration illus-contact"><span class="contact-circle">✉</span><span class="contact-wave"></span></div><h3>لنبدأ حوارًا</h3><p>سهّل على زوارك التواصل معك وطرح أسئلتهم.</p><a href="#contact" aria-label="اقرأ المزيد عن التواصل">↙</a></article>
-      </div>
-    </section>
+        <!-- مشغل الفيديو -->
+        <div class="glass-panel p-3 mb-6 relative">
+            <!-- شريط الحالة العلوي للمشغل -->
+            <div class="flex items-center justify-between px-2 pb-2 text-xs text-gray-400">
+                <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span> جاهز</span>
+                <div class="flex gap-2">
+                    <button class="hover:text-white" title="ملء الشاشة" onclick="document.getElementById('user-video-player').requestFullscreen()"><i class="fa-solid fa-expand"></i></button>
+                    <button class="hover:text-white" title="كتم الصوت" onclick="toggleMute()"><i class="fa-solid fa-volume-xmark" id="mute-icon"></i></button>
+                </div>
+            </div>
 
-    <section class="statement"><div class="statement-mark">“</div><p>فكرتك تستحق أن يراها العالم.<br /><span>دعنا نمنحها المكان المناسب.</span></p><a href="#contact" class="statement-link">ابدأ حكايتك <span>↙</span></a></section>
+            <div class="player-container">
+                <!-- فيديو (لمشاركة الشاشة أو البث المباشر) -->
+                <video id="user-video-player" autoplay muted playsinline controls class="hidden"></video>
+                
+                <!-- إطار (للمواقع) -->
+                <div id="iframe-container" class="hidden absolute inset-0 w-full h-full z-10 bg-black">
+                    <iframe id="user-iframe-embed" class="w-full h-full border-0" allowfullscreen sandbox="allow-same-origin allow-scripts allow-popups allow-forms"></iframe>
+                </div>
 
-    <section class="contact section-wrap" id="contact">
-      <div class="contact-info"><div class="section-kicker"><span>03</span><i></i> تواصل معنا</div><h2>لديك فكرة؟<br /><span>يسعدنا سماعها.</span></h2><p>اترك رسالة قصيرة وسنعود إليك قريبًا. استبدل بيانات التواصل التجريبية ببياناتك قبل إطلاق الموقع.</p><a class="email-link" href="mailto:hello@example.com">hello@example.com <span>↗</span></a></div>
-      <form class="contact-form">
-        <label for="name">الاسم</label><input id="name" name="name" autocomplete="name" placeholder="كيف نناديك؟" required />
-        <label for="email">البريد الإلكتروني</label><input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required />
-        <label for="message">رسالتك</label><textarea id="message" name="message" rows="3" placeholder="أخبرنا قليلًا عن فكرتك..." required></textarea>
-        <button class="button button-primary form-submit" type="submit">إرسال الرسالة <span>↙</span></button>
-        <p class="form-feedback" aria-live="polite"></p>
-      </form>
-    </section>
-  </main>
-  <footer class="site-footer"><a class="brand footer-brand" href="#home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand-name">مساحتك<span class="brand-period">.</span></span></a><p>واجهة أولى — بانتظار تفاصيل الموقع المرجعي.</p><a href="#home" class="back-top">العودة للأعلى ↑</a><span class="copyright">© 2026 مساحتك</span></footer>
-  <script src="/script.js" defer></script>
+                <!-- شاشة الانتظار -->
+                <div id="user-display-content" class="placeholder-screen">
+                    <!-- سيتم حقن المحتوى هنا -->
+                </div>
+            </div>
+        </div>
+
+        <!-- أزرار الزائر (الروابط السريعة) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="user-buttons-container"></div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- 2. لوحة الإدارة (Admin)                    -->
+    <!-- ========================================== -->
+    <main id="view-admin" class="hidden pt-24 pb-12 px-4 max-w-6xl mx-auto">
+        <div class="flex flex-col lg:flex-row gap-6">
+            
+            <!-- القائمة الجانبية -->
+            <aside class="lg:w-64 shrink-0">
+                <div class="glass-panel p-4">
+                    <h3 class="text-sm font-bold gold-text mb-4 px-2">لوحة الإدارة</h3>
+                    <div class="space-y-1" id="admin-tabs">
+                        <div class="admin-nav-item active" onclick="switchAdminTab('admin-stream')"><i class="fa-solid fa-broadcast-tower w-5"></i> التحكم بالبث</div>
+                        <div class="admin-nav-item" onclick="switchAdminTab('admin-buttons')"><i class="fa-solid fa-hand-pointer w-5"></i> الأزرار</div>
+                        <div class="admin-nav-item" onclick="switchAdminTab('admin-display')"><i class="fa-solid fa-tv w-5"></i> شاشة العرض</div>
+                        <div class="admin-nav-item" onclick="switchAdminTab('admin-theme')"><i class="fa-solid fa-palette w-5"></i> الهوية البصرية</div>
+                    </div>
+                    <hr class="border-gray-800 my-4">
+                    <button onclick="saveSettings(event)" class="w-full btn-gold py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-yellow-900/20">
+                        <i class="fa-solid fa-floppy-disk ml-2"></i> حفظ التغييرات
+                    </button>
+                </div>
+            </aside>
+
+            <!-- محتوى اللوحة -->
+            <div class="flex-1">
+                
+                <!-- قسم التحكم بالبث -->
+                <section id="tab-admin-stream" class="admin-content">
+                    <div class="glass-panel p-6">
+                        <h3 class="text-lg font-bold mb-6 gold-text">أدوات البث المباشر</h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                            <button onclick="startScreenShare()" class="btn-gold py-4 rounded-xl flex items-center justify-center gap-3 text-lg">
+                                <i class="fa-solid fa-desktop"></i> بدء مشاركة الشاشة
+                            </button>
+                            <button onclick="minimizeScreen()" class="btn-glass py-4 rounded-xl flex items-center justify-center gap-3 text-lg">
+                                <i class="fa-solid fa-compress"></i> تصغير الشاشة (PiP)
+                            </button>
+                        </div>
+
+                        <hr class="border-gray-800 my-6">
+
+                        <h3 class="text-lg font-bold mb-4 gold-text">رابط البث الخارجي (للزوار)</h3>
+                        <p class="text-sm text-gray-400 mb-4">ضع رابط البث هنا (مثل رابط صفحة البث). سيظهر زر للزوار لفتح هذا الرابط في متصفحهم الخارجي مباشرة لتجنب مشاكل VLC.</p>
+                        
+                        <div class="space-y-4 bg-black/20 p-4 rounded-xl border border-gray-800">
+                            <input type="text" id="visitor-stream-url" class="input-glass text-left dir-ltr" placeholder="https://almoghani.net/bth-embed">
+                            <button onclick="saveVisitorUrl()" class="w-full btn-gold py-3 rounded-xl flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-save"></i> حفظ رابط البث وتفعيله للزوار
+                            </button>
+                        </div>
+
+                        <div class="mt-6 bg-black/30 p-4 rounded-lg border border-gray-800 text-sm text-gray-400">
+                            <p><i class="fa-solid fa-circle-info text-[#c5a059] ml-2"></i> بمجرد الحفظ، سيظهر زر ذهبي كبير في واجهة الزائر باسم <strong>"مشاهدة البث المباشر"</strong>. عند الضغط عليه، سيفتح الرابط في نافذة جديدة لديه.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- قسم الأزرار -->
+                <section id="tab-admin-buttons" class="admin-content hidden">
+                    <div class="glass-panel p-6">
+                        <h3 class="text-lg font-bold mb-4 gold-text">إدارة الأزرار</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- نموذج الإضافة -->
+                            <div class="space-y-4">
+                                <input type="hidden" id="edit-btn-id">
+                                <div><label class="block text-sm mb-1 text-gray-400">اسم الزر</label><input type="text" id="btn-name" class="input-glass" placeholder="مثال: راسلني"></div>
+                                <div><label class="block text-sm mb-1 text-gray-400">الأيقونة</label><input type="text" id="btn-icon" class="input-glass" placeholder="fa-solid fa-envelope"></div>
+                                <div><label class="block text-sm mb-1 text-gray-400">الرابط</label><input type="text" id="btn-link" class="input-glass" placeholder="https://..."></div>
+                                <button onclick="saveButton()" class="w-full btn-gold py-2 rounded-lg"><i class="fa-solid fa-save ml-1"></i> حفظ الزر</button>
+                                <button onclick="clearButtonForm()" class="w-full btn-glass py-2 rounded-lg hidden" id="cancel-edit-btn">إلغاء التعديل</button>
+                            </div>
+                            <!-- القائمة -->
+                            <div>
+                                <h4 class="text-sm font-bold mb-3">الأزرار الحالية</h4>
+                                <div id="admin-buttons-list" class="space-y-2"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- قسم شاشة العرض -->
+                <section id="tab-admin-display" class="admin-content hidden">
+                    <div class="glass-panel p-6">
+                        <h3 class="text-lg font-bold mb-4 gold-text">تخصيص شاشة العرض</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm mb-1 text-gray-400">نص شاشة الانتظار</label>
+                                <input type="text" id="disp-waiting-text" class="input-glass" value="لا يوجد بث نشط حالياً">
+                            </div>
+                            <div>
+                                <label class="block text-sm mb-1 text-gray-400">نص الحالة السفلي</label>
+                                <input type="text" id="disp-status-text" class="input-glass" value="بانتظار الإشارة">
+                            </div>
+                            <button onclick="applyDisplaySettings()" class="w-full btn-gold py-2 rounded-lg">تطبيق الإعدادات</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- قسم الهوية البصرية -->
+                <section id="tab-admin-theme" class="admin-content hidden">
+                    <div class="glass-panel p-6">
+                        <h3 class="text-lg font-bold mb-4 gold-text">الهوية البصرية</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-4">
+                                <div class="flex justify-between items-center bg-black/30 p-3 rounded-lg border border-gray-700">
+                                    <label class="text-sm">اللون الأساسي (الذهبي)</label>
+                                    <input type="color" id="theme-primary" value="#c5a059" class="bg-transparent border-none cursor-pointer w-10 h-10" oninput="updateThemePreview()">
+                                </div>
+                                <div class="flex justify-between items-center bg-black/30 p-3 rounded-lg border border-gray-700">
+                                    <label class="text-sm">لون الخلفية</label>
+                                    <input type="color" id="theme-bg" value="#07080b" class="bg-transparent border-none cursor-pointer w-10 h-10" oninput="updateThemePreview()">
+                                </div>
+                            </div>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm mb-1 text-gray-400">نوع الخط</label>
+                                    <select id="theme-font" class="input-glass" onchange="updateThemePreview()">
+                                        <option value="'Cairo', sans-serif">Cairo (افتراضي)</option>
+                                        <option value="'Tajawal', sans-serif">Tajawal</option>
+                                        <option value="Tahoma, sans-serif">Tahoma</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- سكربت التطبيق                              -->
+    <!-- ========================================== -->
+    <script>
+        // ====== الحالة الافتراضية ======
+        const defaultState = {
+            buttons: [
+                { id: 1, name: "رابط موقعي", icon: "fa-solid fa-globe", link: "https://almoghani.net" },
+                { id: 2, name: "تحديث البث", icon: "fa-solid fa-rotate-right", link: "#refresh" },
+                { id: 3, name: "راسلني", icon: "fa-solid fa-envelope", link: "https://wa.me/..." },
+                { id: 4, name: "شات الذكاء الاصطناعي", icon: "fa-solid fa-robot", link: "#ai-chat" },
+                { id: 5, name: "عرض البث المباشر", icon: "fa-solid fa-play", link: "#watch" }
+            ],
+            display: { 
+                type: "waiting", 
+                waitingText: "لا يوجد بث نشط حالياً", 
+                statusText: "بانتظار الإشارة", 
+                visitorStreamUrl: "https://almoghani.net/bth-embed"
+            },
+            theme: { primary: "#c5a059", bg: "#07080b", font: "'Cairo', sans-serif" }
+        };
+
+        let appState = JSON.parse(JSON.stringify(defaultState));
+        let screenStream = null;
+        let hlsInstance = null;
+
+        // ====== التنقل بين الواجهات ======
+        function switchView(view) {
+            const userView = document.getElementById('view-user');
+            const adminView = document.getElementById('view-admin');
+            const btnUser = document.getElementById('nav-user');
+            const btnAdmin = document.getElementById('nav-admin');
+            
+            if (view === 'user') {
+                userView.classList.remove('hidden'); adminView.classList.add('hidden');
+                btnUser.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all gold-gradient text-black shadow-lg";
+                btnAdmin.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all btn-glass";
+                renderUserView();
+            } else {
+                userView.classList.add('hidden'); adminView.classList.remove('hidden');
+                btnAdmin.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all gold-gradient text-black shadow-lg";
+                btnUser.className = "px-4 py-2 rounded-xl text-xs font-bold transition-all btn-glass";
+                renderAdminView();
+            }
+        }
+
+        // ====== التنقل في لوحة الإدارة ======
+        function switchAdminTab(tabId) {
+            document.querySelectorAll('.admin-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            
+            document.querySelectorAll('.admin-nav-item').forEach(el => el.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        }
+
+        // ====== وظائف البث ======
+        function saveVisitorUrl() {
+            const url = document.getElementById('visitor-stream-url').value.trim();
+            if (!url) { alert("يرجى إدخال رابط البث أولاً."); return; }
+            appState.display.visitorStreamUrl = url;
+            alert("تم حفظ رابط البث بنجاح! يمكنك الآن الانتقال لواجهة المستخدم ورؤية الزر.");
+        }
+
+        async function startScreenShare() {
+            try {
+                screenStream = await navigator.mediaDevices.getDisplayMedia({ video: { cursor: "always" }, audio: true });
+                const videoElement = document.getElementById('user-video-player');
+                videoElement.srcObject = screenStream;
+                videoElement.classList.remove('hidden');
+                
+                document.getElementById('iframe-container').classList.add('hidden');
+                document.getElementById('user-display-content').classList.add('hidden');
+                
+                appState.display.type = 'stream';
+                updateStreamStatus(true);
+                screenStream.getVideoTracks()[0].onended = () => stopScreenShare();
+            } catch (err) { console.error(err); alert("تم إلغاء مشاركة الشاشة."); }
+        }
+
+        function stopScreenShare() {
+            if (screenStream) { screenStream.getTracks().forEach(track => track.stop()); screenStream = null; }
+            const videoElement = document.getElementById('user-video-player');
+            videoElement.srcObject = null;
+            videoElement.classList.add('hidden');
+            appState.display.type = 'waiting';
+            renderUserView();
+            updateStreamStatus(false);
+        }
+
+        async function minimizeScreen() {
+            const video = document.getElementById('user-video-player');
+            if (!video.classList.contains('hidden')) {
+                try {
+                    if (document.pictureInPictureElement) { await document.exitPictureInPicture(); }
+                    else { await video.requestPictureInPicture(); }
+                } catch (error) { alert("متصفحك قد لا يدعم خاصية تصغير الشاشة (PiP)."); }
+            } else { alert("لا يوجد بث داخلي نشط حالياً."); }
+        }
+
+        function toggleMute() {
+            const video = document.getElementById('user-video-player');
+            const icon = document.getElementById('mute-icon');
+            video.muted = !video.muted;
+            if(video.muted) { icon.className = "fa-solid fa-volume-xmark"; }
+            else { icon.className = "fa-solid fa-volume-high"; }
+        }
+
+        function updateStreamStatus(isLive) {
+            // يمكن استخدامها لتحديث شريط الحالة إن لزم
+        }
+
+        // ====== واجهة الزائر ======
+        function renderUserView() {
+            // تطبيق الثيم
+            document.documentElement.style.setProperty('--accent', appState.theme.primary);
+            document.documentElement.style.setProperty('--bg-deep', appState.theme.bg);
+            document.documentElement.style.setProperty('--font-ar', appState.theme.font);
+
+            const displayContainer = document.getElementById('user-display-content');
+            const videoElement = document.getElementById('user-video-player');
+            const iframeContainer = document.getElementById('iframe-container');
+            
+            // إخفاء الكل أولاً
+            videoElement.classList.add('hidden');
+            iframeContainer.classList.add('hidden');
+            displayContainer.classList.add('hidden');
+
+            if (appState.display.type === 'waiting') {
+                displayContainer.classList.remove('hidden');
+                
+                // شاشة الانتظار بتصميم الموقع
+                displayContainer.innerHTML = `
+                    <div class="relative z-20 w-full max-w-md mx-auto">
+                        <div class="w-16 h-16 rounded-full gold-gradient flex items-center justify-center mx-auto mb-4 shadow-lg shadow-yellow-900/20">
+                            <i class="fa-solid fa-tower-broadcast text-2xl text-black"></i>
+                        </div>
+                        <h2 class="text-xl font-bold mb-2">${appState.display.waitingText}</h2>
+                        <p class="text-sm text-gray-400 mb-6">${appState.display.statusText}</p>
+                        
+                        <a href="${appState.display.visitorStreamUrl}" target="_blank" class="btn-gold w-full py-3.5 rounded-xl flex items-center justify-center gap-2 text-lg">
+                            <i class="fa-solid fa-play"></i> مشاهدة البث المباشر الآن
+                        </a>
+                        <p class="text-[10px] text-gray-500 mt-2">سيتم فتح البث في نافذة جديدة بمتصفحك.</p>
+                    </div>
+                `;
+            } 
+            else if (appState.display.type === 'stream') {
+                videoElement.classList.remove('hidden');
+            }
+
+            // بناء الأزرار
+            const buttonsContainer = document.getElementById('user-buttons-container');
+            buttonsContainer.innerHTML = '';
+            appState.buttons.forEach(btn => {
+                const isPrimary = btn.name.includes('البث المباشر') || btn.name.includes('شات');
+                const btnClass = isPrimary 
+                    ? "btn-gold w-full py-3.5 rounded-xl flex items-center justify-between px-6 shadow-lg shadow-yellow-900/20" 
+                    : "btn-glass w-full py-3.5 rounded-xl flex items-center justify-between px-6";
+                
+                buttonsContainer.innerHTML += `
+                    <a href="${btn.link}" target="_blank" class="${btnClass}">
+                        <div class="flex items-center gap-3"><i class="${btn.icon} text-lg"></i><span>${btn.name}</span></div>
+                        <i class="fa-solid fa-chevron-left text-sm opacity-50"></i>
+                    </a>
+                `;
+            });
+        }
+
+        // ====== لوحة الإدارة ======
+        function renderAdminView() {
+            // قائمة الأزرار
+            const list = document.getElementById('admin-buttons-list');
+            list.innerHTML = '';
+            appState.buttons.forEach((btn, index) => {
+                list.innerHTML += `
+                    <div class="flex items-center justify-between bg-black/30 border border-gray-800 p-3 rounded-xl">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-gray-800 flex items-center justify-center text-[#c5a059]"><i class="${btn.icon}"></i></div>
+                            <div><p class="font-bold text-white text-xs">${btn.name}</p><p class="text-[9px] text-gray-500 truncate max-w-[120px]">${btn.link}</p></div>
+                        </div>
+                        <div class="flex gap-1">
+                            <button onclick="editButton(${index})" class="text-blue-400 hover:text-blue-300 p-2"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="deleteButton(${index})" class="text-red-400 hover:text-red-300 p-2"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // تحميل الإعدادات
+            document.getElementById('disp-waiting-text').value = appState.display.waitingText;
+            document.getElementById('disp-status-text').value = appState.display.statusText;
+            document.getElementById('visitor-stream-url').value = appState.display.visitorStreamUrl;
+            document.getElementById('theme-primary').value = appState.theme.primary;
+            document.getElementById('theme-bg').value = appState.theme.bg;
+            document.getElementById('theme-font').value = appState.theme.font;
+        }
+
+        // دوال مساعدة
+        function saveButton() {
+            const id = document.getElementById('edit-btn-id').value;
+            const name = document.getElementById('btn-name').value;
+            const icon = document.getElementById('btn-icon').value || 'fa-solid fa-link';
+            const link = document.getElementById('btn-link').value;
+            if (!name || !link) return alert('يرجى ملء اسم الزر والرابط');
+            if (id) { const index = appState.buttons.findIndex(b => b.id == id); appState.buttons[index] = { id: Number(id), name, icon, link }; }
+            else { appState.buttons.push({ id: Date.now(), name, icon, link }); }
+            clearButtonForm(); renderAdminView(); alert('تم الحفظ بنجاح!');
+        }
+        function editButton(index) {
+            const btn = appState.buttons[index];
+            document.getElementById('edit-btn-id').value = btn.id;
+            document.getElementById('btn-name').value = btn.name;
+            document.getElementById('btn-icon').value = btn.icon;
+            document.getElementById('btn-link').value = btn.link;
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+        }
+        function deleteButton(index) { if(confirm('هل أنت متأكد من حذف هذا الزر نهائياً؟')) { appState.buttons.splice(index, 1); renderAdminView(); } }
+        function clearButtonForm() {
+            document.getElementById('edit-btn-id').value = '';
+            document.getElementById('btn-name').value = '';
+            document.getElementById('btn-icon').value = '';
+            document.getElementById('btn-link').value = '';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+        }
+        function applyDisplaySettings() { appState.display.waitingText = document.getElementById('disp-waiting-text').value; appState.display.statusText = document.getElementById('disp-status-text').value; alert('تم تطبيق إعدادات الشاشة.'); }
+        function updateThemePreview() {
+            appState.theme.primary = document.getElementById('theme-primary').value;
+            appState.theme.bg = document.getElementById('theme-bg').value;
+            appState.theme.font = document.getElementById('theme-font').value;
+            document.documentElement.style.setProperty('--accent', appState.theme.primary);
+            document.documentElement.style.setProperty('--bg-deep', appState.theme.bg);
+            document.documentElement.style.setProperty('--font-ar', appState.theme.font);
+        }
+        function saveSettings(e) {
+            localStorage.setItem('appState', JSON.stringify(appState));
+            const btn = e.currentTarget; if(!btn) return; 
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin ml-2"></i> جاري الحفظ...'; btn.disabled = true;
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fa-solid fa-check ml-2"></i> تم الحفظ بنجاح';
+                btn.classList.replace('btn-gold', 'bg-green-500'); btn.classList.replace('text-black', 'text-white');
+                setTimeout(() => { btn.innerHTML = originalText; btn.classList.replace('bg-green-500', 'btn-gold'); btn.classList.replace('text-white', 'text-black'); btn.disabled = false; }, 2000);
+            }, 800);
+        }
+
+        // ====== التشغيل الأولي ======
+        function init() {
+            try {
+                const savedState = localStorage.getItem('appState');
+                if(savedState) {
+                    const parsed = JSON.parse(savedState);
+                    appState = { ...defaultState, ...parsed };
+                    appState.display = { ...defaultState.display, ...parsed.display };
+                    appState.theme = { ...defaultState.theme, ...parsed.theme };
+                }
+            } catch(err) { console.error("خطأ في تحميل البيانات", err); }
+            renderUserView();
+        }
+        window.onload = init;
+    </script>
 </body>
 </html>
